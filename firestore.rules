@@ -1,0 +1,27 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Profil: čte a mění jen vlastník
+    match /users/{uid} {
+      allow read, write: if request.auth != null && request.auth.uid == uid;
+    }
+
+    // Přezdívky: kdokoli ověří obsazenost, zapsat jde jen nové a jen na své uid
+    match /nicknames/{nick} {
+      allow get: if true;
+      allow create: if request.auth != null && request.resource.data.uid == request.auth.uid;
+    }
+
+    // Hry a jejich podkolekce: jen vlastník
+    match /games/{gameId} {
+      allow read, update, delete: if request.auth != null && resource.data.ownerUid == request.auth.uid;
+      allow create: if request.auth != null && request.resource.data.ownerUid == request.auth.uid;
+
+      match /{sub}/{docId} {
+        allow read, write: if request.auth != null
+          && get(/databases/$(database)/documents/games/$(gameId)).data.ownerUid == request.auth.uid;
+      }
+    }
+  }
+}
