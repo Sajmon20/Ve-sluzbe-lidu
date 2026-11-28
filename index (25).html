@@ -1,0 +1,663 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Ve službě lidu!</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+:root{
+  --bg:#0a0f1e;
+  --card:rgba(255,255,255,.055);
+  --card-hi:rgba(255,255,255,.09);
+  --line:rgba(255,255,255,.11);
+  --ink:#eef2ff;
+  --muted:#9aa6c7;
+  --accent:#6c8cff;
+  --accent2:#8f6cff;
+  --ok:#4ade9d;
+  --mid:#6c8cff;
+  --warn:#ffb547;
+  --bad:#ff6b6b;
+  --radius:16px;
+  --font:"Manrope",system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;
+}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%}
+body{
+  color:var(--ink);font-family:var(--font);font-size:16px;line-height:1.55;
+  background:
+    radial-gradient(1100px 560px at 85% -10%,rgba(108,140,255,.28),transparent 60%),
+    radial-gradient(900px 520px at -10% 110%,rgba(143,108,255,.2),transparent 60%),
+    var(--bg);
+  background-attachment:fixed;
+}
+h1,h2,h3{margin:0;font-weight:800;letter-spacing:-.02em}
+button,input{font:inherit}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.loading{color:var(--muted);text-align:center;padding:4rem}
+
+/* karty a formuláře */
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:1.6rem;width:100%;max-width:26rem;backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);box-shadow:0 20px 50px rgba(0,0,0,.35)}
+.card h2{font-size:1.45rem;margin-bottom:1rem}
+.tabs{display:flex;gap:.25rem;background:rgba(0,0,0,.28);padding:.25rem;border-radius:12px;margin-bottom:1.3rem}
+.tabs button{flex:1;padding:.55rem;background:transparent;border:0;border-radius:9px;cursor:pointer;color:var(--muted);font-weight:600}
+.tabs button[aria-selected="true"]{background:var(--card-hi);color:var(--ink)}
+label{display:block;margin-bottom:1rem;font-weight:600;font-size:.92rem}
+label small{display:block;font-weight:400;color:var(--muted);font-size:.82rem}
+input[type=text],input[type=email],input[type=password]{width:100%;padding:.7rem .85rem;background:rgba(0,0,0,.28);border:1px solid var(--line);border-radius:10px;margin-top:.35rem;color:var(--ink)}
+input::placeholder{color:var(--muted)}
+input[type=text]:focus,input[type=email]:focus,input[type=password]:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(108,140,255,.25);outline:0}
+.btn{display:inline-block;padding:.7rem 1.2rem;background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff;border:1px solid transparent;border-radius:11px;cursor:pointer;text-decoration:none;font-weight:700;box-shadow:0 6px 18px rgba(108,140,255,.3)}
+.btn:hover{filter:brightness(1.08)}
+.btn.ghost{background:var(--card);color:var(--ink);border-color:var(--line);box-shadow:none}
+.btn.ghost:hover{background:var(--card-hi);filter:none}
+.btn.danger{background:linear-gradient(135deg,#ff6b6b,#e0475b);box-shadow:none}
+.btn:disabled{opacity:.45;cursor:not-allowed;filter:none}
+.btn.wide{width:100%}
+.error{color:var(--bad);font-weight:600;min-height:1.5em;margin:.25rem 0 .75rem;font-size:.93rem}
+.link{background:none;border:0;padding:0;color:var(--accent);cursor:pointer;font-weight:600}
+.link:hover{text-decoration:underline}
+.center-text{text-align:center;margin:1rem 0 0}
+
+/* přihlášení */
+.auth{min-height:100vh;display:grid;grid-template-columns:1.15fr .85fr}
+.hero{display:flex;flex-direction:column;justify-content:center;padding:4rem clamp(1.5rem,6vw,5.5rem);gap:1.25rem}
+.badge{align-self:flex-start;background:rgba(108,140,255,.16);color:#b7c6ff;border:1px solid rgba(108,140,255,.35);padding:.15rem .75rem;border-radius:999px;font-size:.8rem;font-weight:700}
+.title{font-size:clamp(2.6rem,6.5vw,4.6rem);line-height:1.02}
+.lead{color:var(--muted);font-size:1.12rem;max-width:34rem;margin:0}
+.points{list-style:none;margin:.5rem 0 0;padding:0;display:grid;gap:.6rem;max-width:34rem}
+.points li{padding-left:1.6rem;position:relative;color:#cfd8f5}
+.points li::before{content:"";position:absolute;left:0;top:.55em;width:.65rem;height:.65rem;border-radius:50%;background:linear-gradient(135deg,var(--accent),var(--accent2))}
+.authside{display:flex;align-items:center;justify-content:center;padding:2rem 1.5rem}
+@media (max-width:860px){
+  .auth{grid-template-columns:1fr}
+  .hero{padding:2.5rem 1.5rem 0}
+  .points{display:none}
+}
+
+/* stránky */
+.page{max-width:62rem;margin:0 auto;padding:1.75rem 1.25rem}
+.pagebar{display:flex;justify-content:space-between;align-items:center;gap:1rem;flex-wrap:wrap;margin-bottom:1.75rem}
+.pagebar h1{font-size:1.8rem}
+.brand{display:flex;align-items:center;gap:.9rem}
+.avatar{width:2.8rem;height:2.8rem;border-radius:50%;display:grid;place-items:center;font-weight:800;background:linear-gradient(135deg,var(--accent),var(--accent2));box-shadow:0 6px 18px rgba(108,140,255,.35)}
+.who{color:var(--muted);font-size:.95rem;font-weight:500}
+
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(16rem,1fr));gap:1rem}
+.tile{display:block;text-align:left;width:100%;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:var(--radius);padding:1.3rem;cursor:pointer;position:relative;backdrop-filter:blur(12px)}
+.tile:hover:not([disabled]){background:var(--card-hi);border-color:rgba(108,140,255,.55);transform:translateY(-2px)}
+.tile .ico{width:2.8rem;height:2.8rem;border-radius:12px;display:grid;place-items:center;background:rgba(108,140,255,.15);color:#b7c6ff;margin-bottom:.9rem}
+.tile h3{font-size:1.1rem}
+.tile p{margin:.2rem 0 0;color:var(--muted);font-size:.93rem}
+.tile[disabled]{opacity:.55;cursor:default}
+.stamp{position:absolute;right:1rem;top:1rem;background:rgba(255,255,255,.08);color:var(--muted);padding:.1rem .6rem;border-radius:999px;font-size:.72rem;font-weight:700}
+
+.list{display:grid;gap:1rem}
+.gamecard{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:1.2rem 1.4rem;display:flex;justify-content:space-between;gap:1rem;flex-wrap:wrap;align-items:center}
+.gamecard h3{font-size:1.15rem}
+.gamecard dl{display:flex;gap:1.75rem;flex-wrap:wrap;margin:.6rem 0 0}
+.gamecard dt{color:var(--muted);font-size:.78rem}
+.gamecard dd{margin:0;font-weight:600}
+.actions{display:flex;gap:.5rem;flex-wrap:wrap}
+.empty{color:var(--muted);padding:2rem 0}
+
+.territories{display:grid;gap:.6rem;margin-bottom:1rem}
+.territory{display:block;border:1px solid var(--line);border-radius:12px;padding:.85rem 1.05rem;cursor:pointer;margin:0;position:relative;font-weight:400;color:var(--muted);font-size:.92rem;background:rgba(0,0,0,.2)}
+.territory input{position:absolute;opacity:0}
+.territory strong{display:block;font-size:1.02rem;color:var(--ink)}
+.territory:has(input:checked){border-color:var(--accent);background:rgba(108,140,255,.14)}
+.territory:has(input:focus-visible){outline:3px solid var(--accent);outline-offset:2px}
+.territory.locked{opacity:.45;cursor:not-allowed}
+.formcard{max-width:36rem}
+
+/* herní obrazovka */
+.topbar{display:flex;flex-wrap:wrap;gap:.75rem 2rem;align-items:center;background:rgba(10,15,30,.78);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-bottom:1px solid var(--line);padding:.8rem 1.25rem;position:sticky;top:0;z-index:5}
+.stat{display:flex;flex-direction:column;gap:.25rem;min-width:8.5rem}
+.statrow{display:flex;justify-content:space-between;gap:.75rem;align-items:baseline}
+.statrow span{font-size:.75rem;color:var(--muted);font-weight:600}
+.stat b{font-size:.98rem}
+.stat b.big{font-size:1.25rem}
+.meter{height:6px;background:rgba(255,255,255,.1);border-radius:99px;overflow:hidden}
+.meter i{display:block;height:100%;border-radius:99px;background:var(--mid)}
+.meter i.ok{background:var(--ok)}.meter i.warn{background:var(--warn)}.meter i.bad{background:var(--bad)}
+.topbar .spacer{flex:1}
+.gamebody{max-width:66rem;margin:0 auto;padding:1.5rem 1.25rem 6rem}
+.greeting{display:flex;align-items:center;gap:.9rem;flex-wrap:wrap;margin-bottom:1.25rem}
+.greeting h2{font-size:1.6rem}
+.chip{background:rgba(108,140,255,.16);color:#b7c6ff;padding:.15rem .75rem;border-radius:999px;font-size:.82rem;font-weight:700}
+.grid2{display:grid;grid-template-columns:1.2fr 1fr;gap:1rem}
+@media (max-width:820px){.grid2{grid-template-columns:1fr}}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:1.2rem 1.3rem}
+.panel h3{font-size:1.1rem;margin-bottom:.6rem}
+.note{color:var(--muted);font-size:.88rem;margin:.6rem 0 0}
+.mapbox{position:relative;height:20rem;border-radius:12px;overflow:hidden;border:1px solid var(--line);
+  background:
+    linear-gradient(rgba(255,255,255,.045) 1px,transparent 1px) 0 0/2.5rem 2.5rem,
+    linear-gradient(90deg,rgba(255,255,255,.045) 1px,transparent 1px) 0 0/2.5rem 2.5rem,
+    radial-gradient(circle at 50% 45%,rgba(108,140,255,.16),rgba(0,0,0,.3))}
+.pin{position:absolute;transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;gap:.25rem}
+.pin .dot{width:.85rem;height:.85rem;border-radius:50%;background:var(--warn);box-shadow:0 0 0 5px rgba(255,181,71,.2)}
+.pin.snb .dot{width:1.25rem;height:1.25rem;background:var(--accent);box-shadow:0 0 0 7px rgba(108,140,255,.25)}
+.pin .lbl{font-size:.72rem;font-weight:700;white-space:nowrap;background:rgba(10,15,30,.75);padding:0 .4rem;border-radius:6px}
+table{border-collapse:collapse;width:100%}
+th,td{text-align:left;padding:.5rem .5rem;border-bottom:1px solid var(--line);font-size:.92rem}
+th{color:var(--muted);font-weight:700;font-size:.78rem}
+tr:last-child td{border-bottom:0}
+.tablewrap{overflow-x:auto;margin-top:.5rem}
+.bottombar{position:fixed;left:0;right:0;bottom:0;display:flex;gap:.5rem;flex-wrap:wrap;justify-content:center;background:rgba(10,15,30,.82);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);padding:.7rem 1.25rem;border-top:1px solid var(--line)}
+
+.modalbg{position:fixed;inset:0;background:rgba(5,8,18,.7);backdrop-filter:blur(4px);display:flex;align-items:center;justify-content:center;padding:1rem;z-index:20}
+.modal{max-width:34rem}
+.modal blockquote{margin:0 0 1.25rem;padding-left:1rem;border-left:3px solid var(--accent);color:#dbe3ff}
+.modal .who{font-weight:700;margin-bottom:.6rem}
+
+#toasts{position:fixed;left:50%;bottom:5rem;transform:translateX(-50%);display:grid;gap:.5rem;z-index:30}
+.toast{background:#1b2445;color:var(--ink);border:1px solid var(--line);padding:.65rem 1rem;border-radius:10px}
+@media (prefers-reduced-motion:no-preference){.tile,.btn{transition:background .15s,border-color .15s,transform .15s,filter .15s}}
+</style>
+</head>
+<body>
+  <div id="app"><p class="loading">Načítání…</p></div>
+  <div id="toasts" aria-live="polite"></div>
+  <script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
+import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, signOut,
+  onAuthStateChanged, sendPasswordResetEmail, updateProfile } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
+import { getFirestore, doc, getDoc, getDocs, collection, query, where, writeBatch, setDoc, deleteDoc,
+  updateDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+
+// ===== firebase.js =====
+// Firebase – inicializace (verze z CDN, funguje na GitHub Pages bez buildu)
+const firebaseConfig = {
+  apiKey: "AIzaSyDA1jnxvdwee9vNGCifsNPYq7-6rP5zenk",
+  authDomain: "cssr-hra.firebaseapp.com",
+  projectId: "cssr-hra",
+  storageBucket: "cssr-hra.firebasestorage.app",
+  messagingSenderId: "3736626978",
+  appId: "1:3736626978:web:beeda5dd7a7351be15677b",
+  measurementId: "G-Y22E6NPKZ9"
+};
+
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+const db = getFirestore(app);
+
+
+// ===== ui.js =====
+// Malé pomocné funkce pro vytváření prvků bez innerHTML
+function h(tag, attrs = {}, ...kids) {
+  const el = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs || {})) {
+    if (k === "class") el.className = v;
+    else if (k.startsWith("on")) el.addEventListener(k.slice(2), v);
+    else if (v === true) el.setAttribute(k, "");
+    else if (v !== false && v != null) el.setAttribute(k, v);
+  }
+  for (const kid of kids.flat()) {
+    if (kid == null || kid === false) continue;
+    el.append(kid.nodeType ? kid : document.createTextNode(kid));
+  }
+  return el;
+}
+
+function toast(msg) {
+  const t = h("div", { class: "toast" }, msg);
+  document.getElementById("toasts").append(t);
+  setTimeout(() => t.remove(), 3000);
+}
+
+const kcs = (n) => Math.round(n).toLocaleString("cs-CZ") + " Kčs";
+
+const gameDateText = (iso) =>
+  new Date(iso + "T12:00:00").toLocaleDateString("cs-CZ",
+    { weekday: "long", day: "numeric", month: "numeric", year: "numeric" });
+
+function crimeLabel(n) {
+  if (n < 25) return "Nízká";
+  if (n < 50) return "Zvýšená";
+  if (n < 75) return "Vysoká";
+  return "Kritická";
+}
+
+// Jednoduché ikony (SVG cesty ve stylu Lucide)
+const ICONS = {
+  folder: "M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z",
+  plus: ["M12 5v14", "M5 12h14"],
+  users: ["M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2", "M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8", "M23 21v-2a4 4 0 0 0-3-3.87", "M16 3.13a4 4 0 0 1 0 7.75"],
+  chat: "M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z",
+  user: ["M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2", "M12 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8"],
+  chart: ["M12 20V10", "M18 20V4", "M6 20v-4"]
+};
+function icon(name, size = 22) {
+  const ns = "http://www.w3.org/2000/svg";
+  const s = document.createElementNS(ns, "svg");
+  for (const [k, v] of Object.entries({ viewBox: "0 0 24 24", width: size, height: size, fill: "none",
+    stroke: "currentColor", "stroke-width": "1.8", "stroke-linecap": "round", "stroke-linejoin": "round", "aria-hidden": "true" }))
+    s.setAttribute(k, v);
+  for (const d of [].concat(ICONS[name])) {
+    const p = document.createElementNS(ns, "path"); p.setAttribute("d", d); s.append(p);
+  }
+  return s;
+}
+
+
+// ===== auth.js =====
+const NICK_RE = /^[a-zA-Z0-9_.-]{3,20}$/;
+const FAKE_DOMAIN = "@hrac.cssr-hra.local";   // pro účty jen s přezdívkou
+const fakeEmail = (nick) => nick.toLowerCase() + FAKE_DOMAIN;
+
+let pending = null; // běžící registrace – watchAuth na ni počká
+
+const ERRORS = {
+  "auth/invalid-credential": "Špatná přezdívka/e-mail nebo heslo.",
+  "auth/invalid-login-credentials": "Špatná přezdívka/e-mail nebo heslo.",
+  "auth/user-not-found": "Účet neexistuje.",
+  "auth/wrong-password": "Špatné heslo.",
+  "auth/email-already-in-use": "Tahle přezdívka nebo e-mail už je obsazený.",
+  "auth/weak-password": "Heslo musí mít aspoň 6 znaků.",
+  "auth/invalid-email": "E-mail nemá správný tvar.",
+  "auth/too-many-requests": "Příliš mnoho pokusů. Zkus to za chvíli.",
+  "auth/network-request-failed": "Chyba připojení. Zkontroluj internet.",
+  "auth/operation-not-allowed": "Ve Firebase není zapnuté přihlášení e-mailem a heslem."
+};
+const errText = (e) => ERRORS[e.code] || e.message || ("Něco se nepovedlo: " + e.code);
+
+function watchAuth(cb) {
+  onAuthStateChanged(auth, async (user) => {
+    if (pending) { try { await pending; } catch (_) {} }
+    cb(user);
+  });
+}
+
+async function getProfile(uid) {
+  const snap = await getDoc(doc(db, "users", uid));
+  return snap.exists() ? snap.data() : null;
+}
+
+async function login(id, password) {
+  id = id.trim();
+  const email = id.includes("@") ? id : fakeEmail(id);
+  await signInWithEmailAndPassword(auth, email, password);
+}
+
+function register(data) {
+  pending = doRegister(data);
+  return pending;
+}
+
+async function doRegister({ nickname, email, password }) {
+  nickname = nickname.trim();
+  email = (email || "").trim();
+  if (!NICK_RE.test(nickname))
+    throw { code: "custom", message: "Přezdívka: 3–20 znaků, jen písmena bez diakritiky, čísla, tečka, podtržítko, pomlčka." };
+  const key = nickname.toLowerCase();
+  if ((await getDoc(doc(db, "nicknames", key))).exists())
+    throw { code: "custom", message: "Tahle přezdívka je už obsazená." };
+
+  const realEmail = email !== "";
+  const cred = await createUserWithEmailAndPassword(auth, realEmail ? email : fakeEmail(nickname), password);
+  await updateProfile(cred.user, { displayName: nickname });
+
+  const batch = writeBatch(db);
+  batch.set(doc(db, "users", cred.user.uid), {
+    nickname, hasEmail: realEmail, clanId: null,
+    stats: { solved: 0, daysInOffice: 0, tasksDone: 0 },
+    createdAt: serverTimestamp()
+  });
+  batch.set(doc(db, "nicknames", key), { uid: cred.user.uid });
+  await batch.commit();
+}
+
+const logout = () => signOut(auth);
+const resetPassword = (email) => sendPasswordResetEmail(auth, email);
+
+
+// ===== stations.js =====
+// Území a startovní služebny (data, ne kód – snadno se rozšíří)
+const TERRITORIES = {
+  opava: { label: "Jen Opava", desc: "Menší a hustší mapa. Městská kriminalita, studentské akce, místní StB." },
+  okres: { label: "Okres Opava", desc: "Město i okolní obce. Víc logistiky, dojezdové časy, obvodní oddělení VB." },
+  kraj:  { label: "Moravskoslezský kraj", desc: "Několik okresů a krajské vedení. Již brzy.", locked: true }
+};
+
+const START = {
+  gameDate: "1988-01-04",
+  budget: 500000,
+  crime: 35,          // 0–100
+  satisfaction: 60    // spokojenost s KSČ, 0–100
+};
+
+// Souřadnice obcí jsou orientační – doladíme při práci na mapě (Etapa 2).
+const SNB_OPAVA = {
+  type: "SNB", name: "Služebna SNB Opava", lat: 49.9387, lng: 17.9026,
+  vb: { people: 6, cars: 3 }, stb: { people: 4, cars: 2 }
+};
+const oo = (name, lat, lng) => ({
+  type: "OO", name: "Obvodní oddělení VB " + name, lat, lng,
+  vb: { people: 3, cars: 1 }, stb: { people: 0, cars: 0 }
+});
+
+function startStations(territory) {
+  if (territory === "opava") return [SNB_OPAVA];
+  if (territory === "okres") return [
+    SNB_OPAVA,
+    oo("Hlučín", 49.8978, 18.1908),
+    oo("Vítkov", 49.7733, 17.7478),
+    oo("Hradec nad Moravicí", 49.8617, 17.8683),
+    oo("Kravaře", 49.9378, 17.9778),
+    oo("Háj ve Slezsku", 49.9747, 17.9744)
+  ];
+  return [];
+}
+
+
+// ===== login (obrazovka) =====
+function render_login(root) {
+  let mode = "login";
+  const box = h("div", { class: "card" });
+  const point = (t) => h("li", {}, t);
+  root.replaceChildren(h("main", { class: "auth" },
+    h("section", { class: "hero" },
+      h("span", { class: "badge" }, "Beta"),
+      h("h1", { class: "title" }, "Ve službě lidu!"),
+      h("p", { class: "lead" }, "Veď Sbor národní bezpečnosti v Opavě roku 1988. Rozděluj lidi, auta a peníze mezi Veřejnou a Státní bezpečnost a udrž rovnováhu mezi klidem v ulicích a tlakem shora."),
+      h("ul", { class: "points" },
+        point("Veřejná bezpečnost: hlídky, vloupačky, rvačky v hospodách"),
+        point("Státní bezpečnost: úkoly shora, sledování, samizdat"),
+        point("Každé rozhodnutí něco stojí"))),
+    h("section", { class: "authside" }, box)));
+  draw();
+
+  function draw(msg = "") {
+    const err = h("div", { class: "error", role: "alert" }, msg);
+    const tabs = h("div", { class: "tabs", role: "tablist" },
+      tab("login", "Přihlášení"), tab("register", "Nový účet"));
+    box.replaceChildren(tabs, mode === "login" ? loginForm(err) : registerForm(err));
+  }
+  function tab(m, text) {
+    return h("button", { type: "button", role: "tab", "aria-selected": String(mode === m),
+      onclick: () => { mode = m; draw(); } }, text);
+  }
+
+  function loginForm(err) {
+    const id = h("input", { type: "text", autocomplete: "username", required: true });
+    const pw = h("input", { type: "password", autocomplete: "current-password", required: true });
+    const btn = h("button", { class: "btn wide", type: "submit" }, "Přihlásit se");
+    const forgot = h("button", { type: "button", class: "link", onclick: async () => {
+      if (!id.value.includes("@")) { err.textContent = "Pro obnovu hesla zadej do prvního pole svůj e-mail."; return; }
+      try { await resetPassword(id.value.trim()); err.textContent = "Odkaz pro nové heslo je na cestě do e-mailu."; }
+      catch (e) { err.textContent = errText(e); }
+    } }, "Zapomenuté heslo");
+    return h("form", { onsubmit: async (e) => {
+      e.preventDefault(); btn.disabled = true; err.textContent = "";
+      try { await login(id.value, pw.value); }
+      catch (ex) { err.textContent = errText(ex); btn.disabled = false; }
+    } },
+      h("label", {}, "Přezdívka nebo e-mail", id),
+      h("label", {}, "Heslo", pw),
+      err, btn, h("p", { class: "center-text" }, forgot));
+  }
+
+  function registerForm(err) {
+    const nick = h("input", { type: "text", autocomplete: "username", required: true, maxlength: 20 });
+    const mail = h("input", { type: "email", autocomplete: "email" });
+    const pw = h("input", { type: "password", autocomplete: "new-password", required: true, minlength: 6 });
+    const pw2 = h("input", { type: "password", autocomplete: "new-password", required: true });
+    const btn = h("button", { class: "btn wide", type: "submit" }, "Vytvořit účet");
+    return h("form", { onsubmit: async (e) => {
+      e.preventDefault(); err.textContent = "";
+      if (pw.value !== pw2.value) { err.textContent = "Hesla se neshodují."; return; }
+      btn.disabled = true;
+      try { await register({ nickname: nick.value, email: mail.value, password: pw.value }); }
+      catch (ex) { err.textContent = errText(ex); btn.disabled = false; }
+    } },
+      h("label", {}, "Přezdívka", h("small", {}, "3–20 znaků, bez diakritiky"), nick),
+      h("label", {}, "E-mail (nepovinný)", h("small", {}, "Bez e-mailu nepůjde obnovit zapomenuté heslo"), mail),
+      h("label", {}, "Heslo", pw),
+      h("label", {}, "Heslo znovu", pw2),
+      err, btn);
+  }
+}
+
+
+// ===== menu (obrazovka) =====
+function render_menu(root, ctx) {
+  const name = ctx.profile?.nickname || ctx.user.displayName || "příslušníku";
+  const tile = (ic, title, text, onclick) => h("button", { class: "tile", onclick },
+    h("span", { class: "ico" }, icon(ic)), h("h3", {}, title), h("p", {}, text));
+  const soon = (ic, title, text) => h("button", { class: "tile", disabled: true },
+    h("span", { class: "ico" }, icon(ic)), h("span", { class: "stamp" }, "Připravujeme"), h("h3", {}, title), h("p", {}, text));
+
+  root.replaceChildren(h("main", { class: "page" },
+    h("header", { class: "pagebar" },
+      h("div", { class: "brand" },
+        h("span", { class: "avatar" }, name.charAt(0).toUpperCase()),
+        h("div", {}, h("h1", {}, "Ve službě lidu!"), h("div", { class: "who" }, "Vítejte zpět, " + name))),
+      h("button", { class: "btn ghost", onclick: logout }, "Odhlásit se")),
+    h("div", { class: "tiles" },
+      tile("folder", "Moje hry", "Rozehrané správy", () => ctx.go("games")),
+      tile("plus", "Založit hru", "Nová bezpečnostní správa", () => ctx.go("newgame")),
+      soon("users", "Klany", "Skupiny hráčů a žebříčky"),
+      soon("chat", "Komunikace", "Globální chat a zprávy"),
+      tile("user", "Můj účet", "Profil a nastavení", () => ctx.go("account")),
+      soon("chart", "Statistiky", "Výsledky a historie"))));
+}
+
+
+// ===== games (obrazovka) =====
+async function render_games(root, ctx) {
+  const list = h("div", { class: "list" }, h("p", { class: "empty" }, "Načítání her…"));
+  root.replaceChildren(h("main", { class: "page" },
+    h("header", { class: "pagebar" }, h("h1", {}, "Moje hry"),
+      h("div", { class: "actions" },
+        h("button", { class: "btn", onclick: () => ctx.go("newgame") }, "Založit hru"),
+        h("button", { class: "btn ghost", onclick: () => ctx.go("menu") }, "Zpět do menu"))),
+    list));
+
+  try {
+    const snap = await getDocs(query(collection(db, "games"), where("ownerUid", "==", ctx.user.uid)));
+    const games = snap.docs.map((d) => ({ id: d.id, ...d.data() }))
+      .sort((a, b) => (b.updatedAt?.seconds || 0) - (a.updatedAt?.seconds || 0));
+    if (!games.length) {
+      list.replaceChildren(h("p", { class: "empty" }, "Zatím nemáš žádnou hru. Založ novou správu."));
+      return;
+    }
+    list.replaceChildren(...games.map((g) => card(g)));
+  } catch (e) {
+    list.replaceChildren(h("p", { class: "empty" }, "Hry se nepodařilo načíst: " + e.message));
+  }
+
+  function card(g) {
+    return h("article", { class: "gamecard" },
+      h("div", {}, h("h3", {}, g.name),
+        h("dl", {},
+          item("Území", TERRITORIES[g.territory]?.label || g.territory),
+          item("Datum", gameDateText(g.gameDate)),
+          item("Rozpočet", kcs(g.budget)))),
+      h("div", { class: "actions" },
+        h("button", { class: "btn", onclick: () => ctx.go("game", { id: g.id }) }, "Otevřít"),
+        h("button", { class: "btn ghost", onclick: () => remove(g) }, "Smazat")));
+  }
+  const item = (t, v) => h("div", {}, h("dt", {}, t), h("dd", {}, v));
+
+  async function remove(g) {
+    if (!confirm(`Opravdu smazat hru „${g.name}“? Nelze vrátit.`)) return;
+    try {
+      await deleteDoc(doc(db, "games", g.id));
+      toast("Hra smazána.");
+      render_games(root, ctx);
+    } catch (e) { toast("Smazání se nepovedlo: " + e.message); }
+  }
+}
+
+
+// ===== newgame (obrazovka) =====
+function render_newgame(root, ctx) {
+  const name = h("input", { type: "text", maxlength: 40, required: true, value: "Okresní správa SNB" });
+  const err = h("div", { class: "error", role: "alert" });
+  const btn = h("button", { class: "btn", type: "submit" }, "Založit hru");
+
+  const options = Object.entries(TERRITORIES).map(([key, t]) =>
+    h("label", { class: "territory" + (t.locked ? " locked" : "") },
+      h("input", { type: "radio", name: "territory", value: key, disabled: !!t.locked, checked: key === "okres" }),
+      h("strong", {}, t.label + (t.locked ? " (Již brzy)" : "")), t.desc));
+
+  const form = h("form", { class: "card formcard", onsubmit: async (e) => {
+    e.preventDefault(); err.textContent = ""; btn.disabled = true;
+    const territory = form.querySelector("input[name=territory]:checked").value;
+    try {
+      const gameRef = doc(collection(db, "games"));
+      // Služebny jsou uložené přímo ve hře (jedna dokumentová operace = jednoduchá pravidla)
+      await setDoc(gameRef, {
+        ownerUid: ctx.user.uid, name: name.value.trim(), territory,
+        gameDate: START.gameDate, paused: true, speed: 1,
+        budget: START.budget, crime: START.crime, satisfaction: START.satisfaction,
+        stations: startStations(territory),
+        tutorialDone: false, createdAt: serverTimestamp(), updatedAt: serverTimestamp()
+      });
+      ctx.go("game", { id: gameRef.id });
+    } catch (ex) { err.textContent = "Hru se nepodařilo založit: " + ex.message; btn.disabled = false; }
+  } },
+    h("h2", {}, "Nová bezpečnostní správa"),
+    h("label", {}, "Název správy", name),
+    h("div", { class: "territories" }, options),
+    err,
+    h("div", { class: "actions" }, btn,
+      h("button", { type: "button", class: "btn ghost", onclick: () => ctx.go("menu") }, "Zpět")));
+
+  root.replaceChildren(h("main", { class: "page" },
+    h("header", { class: "pagebar" }, h("h1", {}, "Založit hru")), form));
+}
+
+
+// ===== game (obrazovka) =====
+async function render_game(root, ctx) {
+  root.replaceChildren(h("p", { class: "loading" }, "Načítání hry…"));
+  const ref = doc(db, "games", ctx.params.id);
+  let game;
+  try {
+    const snap = await getDoc(ref);
+    if (!snap.exists()) throw new Error("Hra neexistuje.");
+    game = snap.data();
+  } catch (e) {
+    root.replaceChildren(h("main", { class: "page" }, h("p", { class: "empty" }, "Hru se nepodařilo otevřít: " + e.message),
+      h("button", { class: "btn ghost", onclick: () => ctx.go("games") }, "Zpět")));
+    return;
+  }
+  const stations = game.stations || [];
+
+  const crimeTone = game.crime < 25 ? "ok" : game.crime < 50 ? "mid" : game.crime < 75 ? "warn" : "bad";
+  const satTone = game.satisfaction >= 60 ? "ok" : game.satisfaction >= 40 ? "mid" : game.satisfaction >= 25 ? "warn" : "bad";
+  const meter = (label, value, text, tone) => h("div", { class: "stat" },
+    h("div", { class: "statrow" }, h("span", {}, label), h("b", {}, text)),
+    h("div", { class: "meter" }, h("i", { class: tone, style: `width:${Math.max(3, value)}%` })));
+
+  const topbar = h("header", { class: "topbar" },
+    h("div", { class: "stat" }, h("div", { class: "statrow" }, h("span", {}, "Rozpočet")), h("b", { class: "big" }, kcs(game.budget))),
+    meter("Kriminalita", game.crime, crimeLabel(game.crime), crimeTone),
+    meter("Spokojenost s KSČ", game.satisfaction, game.satisfaction + " %", satTone),
+    h("div", { class: "stat" }, h("div", { class: "statrow" }, h("span", {}, "Datum")), h("b", {}, gameDateText(game.gameDate))),
+    h("div", { class: "spacer" }),
+    h("button", { class: "btn ghost", onclick: () => ctx.go("games") }, "Menu"));
+
+  // Schematický přehled území (skutečná mapa přijde v Etapě 2)
+  const span = (a) => { const mn = Math.min(...a), mx = Math.max(...a); return [mn, mx > mn ? mx - mn : 1]; };
+  const [la0, laS] = span(stations.map((s) => s.lat));
+  const [ln0, lnS] = span(stations.map((s) => s.lng));
+  const many = stations.length > 1;
+  const px = (s) => many ? 12 + 76 * ((s.lng - ln0) / lnS) : 50;
+  const py = (s) => many ? 88 - 76 * ((s.lat - la0) / laS) : 50;
+  const short = (s) => s.name.replace("Obvodní oddělení VB ", "").replace("Služebna SNB ", "SNB ");
+  const pins = stations.map((s) => h("div", { class: "pin " + (s.type === "SNB" ? "snb" : "oo"), style: `left:${px(s)}%;top:${py(s)}%` },
+    h("span", { class: "dot" }), h("span", { class: "lbl" }, short(s))));
+
+  const total = (k, f) => stations.reduce((n, s) => n + s[k][f], 0);
+  const rows = stations.map((s) => h("tr", {},
+    h("td", {}, short(s)), h("td", {}, s.vb.people), h("td", {}, s.vb.cars), h("td", {}, s.stb.people), h("td", {}, s.stb.cars)));
+
+  const body = h("main", { class: "gamebody" },
+    h("div", { class: "greeting" }, h("h2", {}, game.name), h("span", { class: "chip" }, TERRITORIES[game.territory]?.label || "")),
+    h("div", { class: "grid2" },
+      h("section", { class: "panel" },
+        h("h3", {}, "Přehled území"),
+        h("div", { class: "mapbox" }, pins),
+        h("p", { class: "note" }, "Schematický přehled. Skutečná mapa přijde v další etapě.")),
+      h("section", { class: "panel" },
+        h("h3", {}, "Služebny a síly"),
+        h("p", { class: "note" }, `VB: ${total("vb", "people")} lidí, ${total("vb", "cars")} aut. StB: ${total("stb", "people")} lidí, ${total("stb", "cars")} utajených aut.`),
+        h("div", { class: "tablewrap" }, h("table", {},
+          h("thead", {}, h("tr", {}, ...["Služebna", "VB lidé", "VB auta", "StB lidé", "StB auta"].map((t) => h("th", {}, t)))),
+          h("tbody", {}, rows))))));
+
+  const bottom = h("nav", { class: "bottombar" },
+    ...["Obchod", "Účetnictví", "Vedení VB", "Vedení StB", "Dopisy"].map((t) => h("button", { class: "btn ghost", disabled: true }, t)));
+
+  root.replaceChildren(topbar, body, bottom);
+  if (!game.tutorialDone) intro();
+
+  function intro() {
+    const close = async () => { modal.remove(); try { await updateDoc(ref, { tutorialDone: true }); } catch (_) {} };
+    const modal = h("div", { class: "modalbg", role: "dialog", "aria-modal": "true" },
+      h("div", { class: "card modal" },
+        h("div", { class: "who" }, "Tajemník OV KSČ"),
+        h("blockquote", {}, "Soudruhu veliteli, vítám vás ve funkci. Pod vaši správu spadá Veřejná bezpečnost i Státní bezpečnost. Lidí, aut a peněz je málo a nahoře se bude chtít všechno najednou. Hospodařte rozumně. Úkoly shora i klid v ulicích budou sledovány."),
+        h("div", { class: "actions" },
+          h("button", { class: "btn", onclick: close }, "Rozumím"),
+          h("button", { class: "btn ghost", onclick: close }, "Přeskočit tutoriál"))));
+    document.body.append(modal);
+  }
+}
+
+
+// ===== account (obrazovka) =====
+function render_account(root, ctx) {
+  const p = ctx.profile || {};
+  const row = (t, v) => h("tr", {}, h("th", {}, t), h("td", {}, v));
+  const hasMail = p.hasEmail && ctx.user.email;
+  const since = p.createdAt?.toDate ? p.createdAt.toDate().toLocaleDateString("cs-CZ") : "–";
+  const s = p.stats || {};
+
+  root.replaceChildren(h("main", { class: "page" },
+    h("header", { class: "pagebar" }, h("h1", {}, "Můj účet"),
+      h("button", { class: "btn ghost", onclick: () => ctx.go("menu") }, "Zpět do menu")),
+    h("section", { class: "panel" },
+      h("table", {},
+        row("Přezdívka", p.nickname || ctx.user.displayName || "–"),
+        row("E-mail", hasMail ? ctx.user.email : "nezadán"),
+        row("Účet vytvořen", since),
+        row("Vyřešené případy", s.solved ?? 0),
+        row("Dní ve funkci", s.daysInOffice ?? 0),
+        row("Splněné úkoly", s.tasksDone ?? 0))),
+    h("div", { class: "actions" },
+      hasMail && h("button", { class: "btn ghost", onclick: async () => {
+        try { await resetPassword(ctx.user.email); toast("Odkaz pro změnu hesla odeslán."); }
+        catch (e) { toast(errText(e)); }
+      } }, "Poslat odkaz na změnu hesla"),
+      h("button", { class: "btn danger", onclick: logout }, "Odhlásit se"))));
+}
+
+
+// ===== app (přepínání obrazovek) =====
+const SCREENS = { login: render_login, menu: render_menu, games: render_games,
+  newgame: render_newgame, game: render_game, account: render_account };
+const root = document.getElementById("app");
+const ctx = { user: null, profile: null, go: null };
+
+async function go(name, params = {}) {
+  if (!ctx.user) name = "login";
+  SCREENS[name](root, { ...ctx, params });
+  window.scrollTo(0, 0);
+}
+ctx.go = go;
+
+watchAuth(async (user) => {
+  ctx.user = user;
+  ctx.profile = user ? await getProfile(user.uid) : null;
+  go(user ? "menu" : "login");
+});
+</script>
+</body>
+</html>
