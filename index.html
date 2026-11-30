@@ -429,7 +429,7 @@ const resetPassword = (email) => sendPasswordResetEmail(auth, email);
 const TERRITORIES = {
   opava: { label: "Jen Opava", desc: "Menší a hustší mapa. Městská kriminalita, studentské akce, místní StB." },
   okres: { label: "Okres Opava", desc: "Město i okolní obce. Víc logistiky, dojezdové časy, obvodní oddělení VB." },
-  kraj:  { label: "Moravskoslezský kraj", desc: "Několik okresů a krajské vedení. Již brzy.", locked: true }
+  kraj:  { label: "Severomoravský kraj", desc: "Několik okresů a krajské vedení. Již brzy.", locked: true }
 };
 
 const START = {
@@ -542,7 +542,7 @@ function render_menu(root, ctx) {
       mi("user", "Můj účet", () => ctx.go("account")),
       soon("chart", "Statistiky"),
       mi("logout", "Odhlásit se", logout)),
-    h("div", { class: "verze" }, `Verze 0.2 beta · přihlášen: ${name}`)));
+    h("div", { class: "verze" }, `Verze 0 beta · přihlášen: ${name}`)));
 }
 
 
